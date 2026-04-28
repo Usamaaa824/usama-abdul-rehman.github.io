@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Usama — AI Automation Developer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Bebas Neue', 'sans-serif'],
+            heading: ['Syne', 'sans-serif'],
+            body: ['DM Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            bg: '#080808',
+            surface: '#0F0F0F',
+            border: '#1C1C1C',
+            gold: '#E8C547',
+            ember: '#FF6B35',
+            cream: '#F0EDE6',
+            muted: '#5A5A5A',
+            dim: '#2A2A2A',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #080808;
+      --gold: #E8C547;
+      --ember: #FF6B35;
+      --cream: #F0EDE6;
+      --muted: #5A5A5A;
+      --border: #1C1C1C;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      cursor: none;
+      overflow-x: hidden;
+    }
+
+    /* GRAIN OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.35;
+    }
+
+    /* CUSTOM CURSOR */
+    #cursor {
+      width: 10px;
+      height: 10px;
+      background: var(--gold);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease, width 0.25s ease, height 0.25s ease, background 0.2s ease;
+    }
+
+    #cursor-ring {
+      width: 36px;
+      height: 36px;
+      border: 1.5px solid rgba(232, 197, 71, 0.4);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+      transition: transform 0.18s ease, width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+    }
+
+    body:has(a:hover) #cursor,
+    body:has(button:hover) #cursor {
+      width: 6px;
+      height: 6px;
+      background: var(--ember);
+    }
+
+    body:has(a:hover) #cursor-ring,
+    body:has(button:hover) #cursor-ring {
+      width: 52px;
+      height: 52px;
+      opacity: 0.6;
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar {
+      width: 3px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--gold);
+    }
+
+    /* NAV */
+    #nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      padding: 1.5rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.4s ease;
+    }
+
+    #nav.scrolled {
+      background: rgba(8, 8, 8, 0.9);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2.5rem;
+    }
+
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 0.05em;
+      color: var(--cream);
+    }
+
+    .nav-logo span {
+      color: var(--gold);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -3px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--gold);
+      transition: width 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--cream);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .nav-cta {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--bg) !important;
+      background: var(--gold);
+      padding: 0.5rem 1.25rem;
+      border-radius: 2px;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.2s !important;
+    }
+
+    .nav-cta::after {
+      display: none !important;
+    }
+
+    .nav-cta:hover {
+      background: var(--cream) !important;
+      transform: translateY(-1px) !important;
+    }
+
+    /* HERO */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 8rem 2.5rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(120px, 22vw, 300px);
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(232, 197, 71, 0.05);
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--gold);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.2s forwards;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .hero-tag::before {
+      content: '';
+      width: 40px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .hero-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(72px, 13vw, 180px);
+      line-height: 0.9;
+      letter-spacing: -0.01em;
+      color: var(--cream);
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.4s forwards;
+    }
+
+    .hero-name em {
+      font-style: normal;
+      color: var(--gold);
+      display: inline-block;
+      position: relative;
+    }
+
+    .hero-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-top: 3rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.7s forwards;
+    }
+
+    .hero-desc {
+      max-width: 420px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      color: var(--muted);
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    .hero-desc strong {
+      color: var(--cream);
+      font-weight: 500;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .btn-primary {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--bg);
+      background: var(--gold);
+      padding: 0.85rem 2rem;
+      border: none;
+      cursor: none;
+      text-decoration: none;
+      transition: all 0.25s ease;
+      display: inline-block;
+      border-radius: 2px;
+    }
+
+    .btn-primary:hover {
+      background: var(--cream);
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.85rem 2rem;
+      text-decoration: none;
+      transition: all 0.25s ease;
+      display: inline-block;
+      border-radius: 2px;
+    }
+
+    .btn-ghost:hover {
+      color: var(--cream);
+      border-color: var(--muted);
+    }
+
+    /* MARQUEE */
+    .marquee-wrap {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 0;
+      overflow: hidden;
+      white-space: nowrap;
+      background: #0A0A0A;
+    }
+
+    .marquee-inner {
+      display: inline-block;
+      animation: marquee 22s linear infinite;
+    }
+
+    .marquee-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.5rem;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      padding: 0 2.5rem;
+    }
+
+    .marquee-item span {
+      color: var(--gold);
+    }
+
+    /* SECTIONS */
+    .section {
+      padding: 7rem 2.5rem;
+    }
+
+    .section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 3rem;
+    }
+
+    .section-label::before {
+      content: '';
+      width: 32px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ABOUT */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+
+    .about-headline {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--cream);
+    }
+
+    .about-headline em {
+      font-style: normal;
+      color: var(--gold);
+    }
+
+    .about-body {
+      font-size: 1rem;
+      color: var(--muted);
+      line-height: 1.8;
+      font-weight: 300;
+      margin-bottom: 2rem;
+    }
+
+    .about-body strong {
+      color: var(--cream);
+      font-weight: 500;
+    }
+
+    .stat-row {
+      display: flex;
+      gap: 2.5rem;
+      margin-top: 2rem;
+    }
+
+    .stat {
+      border-left: 2px solid var(--gold);
+      padding-left: 1rem;
+    }
+
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      color: var(--cream);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-top: 4px;
+    }
+
+    .terminal-card {
+      background: #0C0C0C;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .terminal-bar {
+      background: #141414;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .dot-r {
+      background: #FF5F57;
+    }
+
+    .dot-y {
+      background: #FEBC2E;
+    }
+
+    .dot-g {
+      background: #28C840;
+    }
+
+    .terminal-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      margin-left: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .terminal-body {
+      padding: 1.5rem;
+    }
+
+    .tl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      line-height: 2;
+    }
+
+    .tl-prompt {
+      color: var(--gold);
+    }
+
+    .tl-cmd {
+      color: var(--cream);
+    }
+
+    .tl-out {
+      color: #4CAF50;
+    }
+
+    .tl-out2 {
+      color: #64B5F6;
+    }
+
+    .tl-dim {
+      color: var(--muted);
+    }
+
+    .tl-cursor {
+      display: inline-block;
+      width: 8px;
+      height: 14px;
+      background: var(--gold);
+      vertical-align: middle;
+      animation: blink 1s step-end infinite;
+    }
+
+    /* PROJECTS */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1rem;
+    }
+
+    .proj-card {
+      background: #0C0C0C;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      transition: border-color 0.3s ease, transform 0.3s ease;
+      cursor: none;
+      position: relative;
+    }
+
+    .proj-card:hover {
+      border-color: rgba(232, 197, 71, 0.3);
+      transform: translateY(-4px);
+    }
+
+    .proj-card:hover .proj-arrow {
+      transform: translate(3px, -3px);
+    }
+
+    .proj-card--wide {
+      grid-column: span 7;
+    }
+
+    .proj-card--med {
+      grid-column: span 5;
+    }
+
+    .proj-card--third {
+      grid-column: span 4;
+    }
+
+    .proj-inner {
+      padding: 2rem;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 260px;
+    }
+
+    .proj-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .proj-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .proj-arrow {
+      font-size: 1.2rem;
+      color: var(--muted);
+      transition: transform 0.25s ease, color 0.25s ease;
+    }
+
+    .proj-card:hover .proj-arrow {
+      color: var(--gold);
+    }
+
+    .proj-tag {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 3px 10px;
+      border-radius: 2px;
+      margin-bottom: 0.75rem;
+      border: 1px solid;
+    }
+
+    .tag-mcp {
+      color: var(--gold);
+      border-color: rgba(232, 197, 71, 0.3);
+      background: rgba(232, 197, 71, 0.05);
+    }
+
+    .tag-client {
+      color: #4CAF50;
+      border-color: rgba(76, 175, 80, 0.3);
+      background: rgba(76, 175, 80, 0.05);
+    }
+
+    .tag-game {
+      color: #CE93D8;
+      border-color: rgba(206, 147, 216, 0.3);
+      background: rgba(206, 147, 216, 0.05);
+    }
+
+    .tag-ai {
+      color: var(--ember);
+      border-color: rgba(255, 107, 53, 0.3);
+      background: rgba(255, 107, 53, 0.05);
+    }
+
+    .tag-auto {
+      color: #64B5F6;
+      border-color: rgba(100, 181, 246, 0.3);
+      background: rgba(100, 181, 246, 0.05);
+    }
+
+    .proj-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--cream);
+      margin-bottom: 0.6rem;
+      line-height: 1.2;
+    }
+
+    .proj-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.65;
+      font-weight: 300;
+      flex: 1;
+    }
+
+    .proj-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 1.25rem;
+    }
+
+    .stack-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--muted);
+      border: 1px solid var(--dim);
+      padding: 2px 8px;
+      border-radius: 2px;
+      letter-spacing: 0.05em;
+    }
+
+    .proj-card--featured {
+      background: linear-gradient(135deg, #0F0E0A 0%, #0C0C0C 100%);
+    }
+
+    .proj-card--featured::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), var(--ember));
+    }
+
+    /* STACK */
+    .stack-section {
+      background: #0A0A0A;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 1px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .stack-item {
+      background: #0C0C0C;
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      transition: background 0.2s;
+      text-align: center;
+    }
+
+    .stack-item:hover {
+      background: #131313;
+    }
+
+    .stack-icon {
+      font-size: 1.6rem;
+    }
+
+    .stack-name {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--cream);
+    }
+
+    .stack-cat {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* SERVICES */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 1rem;
+    }
+
+    .service-card {
+      background: #0C0C0C;
+      padding: 2.5rem 2rem;
+      transition: background 0.25s;
+      position: relative;
+    }
+
+    .service-card:hover {
+      background: #0F0F0F;
+    }
+
+    .service-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--border);
+      transition: background 0.3s;
+    }
+
+    .service-card:hover::before {
+      background: var(--gold);
+    }
+
+    .service-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3rem;
+      color: rgba(232, 197, 71, 0.12);
+      line-height: 1;
+      margin-bottom: 1rem;
+    }
+
+    .service-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--cream);
+      margin-bottom: 0.75rem;
+    }
+
+    .service-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.7;
+      font-weight: 300;
+      margin-bottom: 1.25rem;
+    }
+
+    .service-price {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+    }
+
+    /* CONTACT */
+    #contact {
+      padding: 7rem 2.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .contact-bg {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(232, 197, 71, 0.04) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .contact-headline {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 9vw, 8rem);
+      line-height: 0.9;
+      letter-spacing: -0.01em;
+      color: var(--cream);
+      margin-bottom: 1.5rem;
+    }
+
+    .contact-headline span {
+      color: var(--gold);
+    }
+
+    .contact-sub {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 460px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    .contact-links {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-left {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .footer-left span {
+      color: var(--gold);
+    }
+
+    .footer-right {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* DIVIDER */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0 2.5rem;
+    }
+
+    /* REVEAL ANIMATIONS */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 {
+      transition-delay: 0.1s;
+    }
+
+    .reveal-delay-2 {
+      transition-delay: 0.2s;
+    }
+
+    .reveal-delay-3 {
+      transition-delay: 0.3s;
+    }
+
+    .reveal-delay-4 {
+      transition-delay: 0.4s;
+    }
+
+    /* KEYFRAMES */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes marquee {
+      from {
+        transform: translateX(0);
+      }
+
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0;
+      }
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+
+    @keyframes rotate {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* MOBILE */
+    @media (max-width: 768px) {
+      #nav {
+        padding: 1.25rem 1.25rem;
+      }
+
+      #nav.scrolled {
+        padding: 0.75rem 1.25rem;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      #hero {
+        padding: 0 1.25rem 3rem;
+      }
+
+      .hero-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2rem;
+      }
+
+      .section {
+        padding: 5rem 1.25rem;
+      }
+
+      .about-grid {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+      }
+
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .proj-card--wide,
+      .proj-card--med,
+      .proj-card--third {
+        grid-column: span 1;
+      }
+
+      .services-grid {
+        grid-template-columns: 1fr;
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 0.5rem;
+        text-align: center;
+      }
+
+      .stat-row {
+        gap: 1.5rem;
+      }
+
+      .divider {
+        margin: 0 1.25rem;
+      }
+    }
+
+    /* AVAILABLE BADGE */
+    .available {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: #4CAF50;
+      border: 1px solid rgba(76, 175, 80, 0.3);
+      background: rgba(76, 175, 80, 0.05);
+      padding: 4px 12px;
+      border-radius: 100px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0s forwards;
+      width: fit-content;
+    }
+
+    .available-dot {
+      width: 6px;
+      height: 6px;
+      background: #4CAF50;
+      border-radius: 50%;
+      animation: blink 2s ease infinite;
+    }
+
+    /* ROTATING TEXT */
+    .role-cycle {
+      position: relative;
+      display: inline-block;
+    }
+
+    .role-word {
+      position: absolute;
+      top: 0;
+      left: 0;
+      color: var(--gold);
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      white-space: nowrap;
+    }
+
+    .role-word.active {
+      opacity: 1;
+    }
+
+    .role-placeholder {
+      visibility: hidden;
+      color: var(--gold);
+    }
+
+    /* SCROLL INDICATOR */
+    .scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      right: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      animation: fadeUp 1s ease 1.2s forwards;
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 60px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: float 2s ease infinite;
+    }
+
+    .scroll-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      writing-mode: vertical-rl;
+    }
+  </style>
+  <script src="projects.js"></script>
+</head>
+
+<body>
+
+  <!-- CURSOR -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <a href="#hero" class="nav-logo">U<span>.</span></a>
+    <div class="nav-links">
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#services">Services</a>
+      <a href="#contact">Contact</a>
+      <a href="https://www.upwork.com/freelancers/~0109ed9b7c30920b53?mp_source=share" target="_blank" class="nav-cta">Hire Me</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg-text">USAMA</div>
+
+
+    <div class="hero-tag">AI Automation Developer · Rawalpindi, Pakistan</div>
+
+    <div class="available" style="margin-bottom: 2rem;">
+      <div class="available-dot"></div>
+      Available for freelance projects
+    </div>
+
+    <h1 class="hero-name">
+      I Build<br />
+      <em class="role-cycle">
+        <span class="role-placeholder">AI Agents</span>
+        <span class="role-word active">AI Agents</span>
+        <span class="role-word">MCP Servers</span>
+        <span class="role-word">Automations</span>
+        <span class="role-word">Next.js Apps</span>
+      </em><br />
+      That Ship.
+    </h1>
+
+    <div class="hero-bottom">
+      <p class="hero-desc">
+        Full-stack developer specializing in <strong>AI automation</strong> and <strong>MCP protocol</strong>
+        infrastructure. I turn manual workflows into autonomous systems — and ship the frontend to prove it works.
+      </p>
+      <div class="hero-actions">
+        <a href="#projects" class="btn-primary">See My Work</a>
+        <a href="#contact" class="btn-ghost">Let's Talk</a>
+      </div>
+    </div>
+
+    <div class="scroll-hint">
+      <div class="scroll-line"></div>
+      <span class="scroll-label">Scroll</span>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap">
+    <div class="marquee-inner">
+      <span class="marquee-item">MCP Server Development <span>✦</span></span>
+      <span class="marquee-item">AI Workflow Automation <span>✦</span></span>
+      <span class="marquee-item">Next.js Applications <span>✦</span></span>
+      <span class="marquee-item">Claude API Integration <span>✦</span></span>
+      <span class="marquee-item">n8n Pipelines <span>✦</span></span>
+      <span class="marquee-item">Agentic Systems <span>✦</span></span>
+      <span class="marquee-item">Prompt Engineering <span>✦</span></span>
+      <span class="marquee-item">MCP Server Development <span>✦</span></span>
+      <span class="marquee-item">AI Workflow Automation <span>✦</span></span>
+      <span class="marquee-item">Next.js Applications <span>✦</span></span>
+      <span class="marquee-item">Claude API Integration <span>✦</span></span>
+      <span class="marquee-item">n8n Pipelines <span>✦</span></span>
+      <span class="marquee-item">Agentic Systems <span>✦</span></span>
+      <span class="marquee-item">Prompt Engineering <span>✦</span></span>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section id="about" class="section">
+    <div class="section-label">About</div>
+    <div class="about-grid">
+      <div>
+        <h2 class="about-headline reveal">
+          AI is the tool.<br />
+          <em>Automation</em> is<br />
+          the product.
+        </h2>
+        <div class="stat-row reveal reveal-delay-2">
+          <div class="stat">
+            <div class="stat-num" data-count="10">0</div>
+            <div class="stat-label">Projects Built</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num" data-count="3">0</div>
+            <div class="stat-label">Real Clients</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">∞</div>
+            <div class="stat-label">Workflows Automated</div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal reveal-delay-1">
+        <p class="about-body">
+          I'm Usama — an AI developer based in <strong>Rawalpindi, Pakistan</strong>. I specialize in building the
+          infrastructure that makes AI actually useful in the real world: <strong>MCP servers</strong> that give Claude
+          native tool access, <strong>n8n automation pipelines</strong> that replace manual work, and <strong>Next.js
+            dashboards</strong> that make the whole thing visible.
+        </p>
+        <p class="about-body">
+          Most AI developers can do the backend or the frontend. I do <strong>both</strong> — which means I ship
+          complete, client-ready products, not prototypes.
+        </p>
+        <div class="terminal-card reveal reveal-delay-2" style="margin-top:1.5rem">
+          <div class="terminal-bar">
+            <div class="dot dot-r"></div>
+            <div class="dot dot-y"></div>
+            <div class="dot dot-g"></div>
+            <span class="terminal-title">usama@dev ~ status</span>
+          </div>
+          <div class="terminal-body">
+            <div class="tl">
+              <div><span class="tl-prompt">❯ </span><span class="tl-cmd">whoami</span></div>
+              <div><span class="tl-out">→ AI automation developer, MCP builder</span></div>
+              <div style="margin-top:4px"><span class="tl-prompt">❯ </span><span class="tl-cmd">location</span></div>
+              <div><span class="tl-out2">→ Rawalpindi, Pakistan 🇵🇰</span></div>
+              <div style="margin-top:4px"><span class="tl-prompt">❯ </span><span class="tl-cmd">status</span></div>
+              <div><span class="tl-out">→ 🟢 Open to freelance projects</span></div>
+              <div style="margin-top:4px"><span class="tl-prompt">❯ </span><span class="tl-dim">█</span><span
+                  class="tl-cursor"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- PROJECTS -->
+  <section id="projects" class="section">
+    <div class="section-label">Selected Work</div>
+
+    <div class="projects-grid">
+      <!-- Projects will be loaded dynamically from projects.json -->
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- STACK -->
+  <section class="section stack-section">
+    <div class="section-label">Tech Stack</div>
+    <div class="stack-grid reveal">
+      <div class="stack-item">
+        <div class="stack-icon">⚡</div>
+        <div class="stack-name">Next.js</div>
+        <div class="stack-cat">Frontend</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-icon">🔷</div>
+        <div class="stack-name">TypeScript</div>
+        <div class="stack-cat">Language</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-icon">🔌</div>
+        <div class="stack-name">MCP Protocol</div>
+        <div class="stack-cat">AI Infra</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-icon">🤖</div>
+        <div class="stack-name">Claude API</div>
+        <div class="stack-cat">LLM</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-icon">🧠</div>
+        <div class="stack-name">OpenAI API</div>
+        <div class="stack-cat">LLM</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-icon">⚙️</div>
+        <div class="stack-name">n8n</div>
+        <div class="stack-cat">Automation</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-icon">🐍</div>
+        <div class="stack-name">Python</div>
+        <div class="stack-cat">Language</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-icon">🗄️</div>
+        <div class="stack-name">SQLite</div>
+        <div class="stack-cat">Database</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-icon">▲</div>
+        <div class="stack-name">Vercel</div>
+        <div class="stack-cat">Deploy</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-icon">🔗</div>
+        <div class="stack-name">LangChain</div>
+        <div class="stack-cat">AI Chain</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-icon">🌊</div>
+        <div class="stack-name">LangGraph</div>
+        <div class="stack-cat">Agents</div>
+      </div>
+      <div class="stack-item">
+        <div class="stack-icon">🎨</div>
+        <div class="stack-name">Tailwind CSS</div>
+        <div class="stack-cat">Styling</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- SERVICES -->
+  <section id="services" class="section">
+    <div class="section-label">What I Offer</div>
+    <div class="services-grid reveal">
+      <div class="service-card">
+        <div class="service-num">01</div>
+        <h3 class="service-title">MCP Server Development</h3>
+        <p class="service-desc">Custom Model Context Protocol servers that give Claude native access to your tools,
+          databases, and APIs. Full Tools, Resources, and Prompts implementation. Your AI agent will actually do things
+          — not just talk about them.</p>
+        <div class="service-price">from $400 / project</div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">02</div>
+        <h3 class="service-title">AI Automation Pipelines</h3>
+        <p class="service-desc">End-to-end workflow automation using n8n, Make.com, and the Claude/OpenAI APIs. Lead
+          qualification, content pipelines, email automation, CRM sync — whatever your team does manually, I automate
+          it.</p>
+        <div class="service-price">from $300 / workflow</div>
+      </div>
+      <div class="service-card">
+        <div class="service-num">03</div>
+        <h3 class="service-title">AI-Powered Web Apps</h3>
+        <p class="service-desc">Full-stack Next.js applications with AI baked in. Chatbots, dashboards, RAG knowledge
+          bases, agentic UIs. I ship the complete product — backend, frontend, deployed and working.</p>
+        <div class="service-price">from $600 / project</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="contact-bg"></div>
+    <div class="section-label" style="justify-content:center; margin-bottom:2rem">
+      <span>Let's Build</span>
+    </div>
+    <h2 class="contact-headline reveal">
+      Got a<br />
+      <span>project?</span>
+    </h2>
+    <p class="contact-sub reveal reveal-delay-1">
+      I'm available for freelance projects — AI automations, MCP integrations, Next.js builds. Let's turn your manual
+      work into something that runs itself.
+    </p>
+    <div class="contact-links reveal reveal-delay-2">
+      <a href="https://www.upwork.com/freelancers/~0109ed9b7c30920b53?mp_source=share" target="_blank" class="btn-primary">Hire on Upwork</a>
+      <a href="https://wa.me/923121547541" target="_blank" class="btn-ghost">WhatsApp</a>
+      <a href="mailto:usamaabdulrehma@gmail.com" class="btn-ghost">Email</a>
+      <a href="https://github.com/Usamaaa824" target="_blank" class="btn-ghost">GitHub</a>
+      <a href="https://www.linkedin.com/in/usama-abdul-rehman-266806153/" target="_blank" class="btn-ghost">LinkedIn</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-left">© 2025 <span>Usama</span> — Built with intention.</div>
+    <div class="footer-right">Rawalpindi, Pakistan 🇵🇰</div>
+  </footer>
+
+  <script>
+    // CURSOR
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx + 'px'; cursor.style.top = my + 'px'; });
+    function animRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top = ry + 'px';
+      requestAnimationFrame(animRing);
+    }
+    animRing();
+
+    // NAV SCROLL
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // REVEAL ON SCROLL
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+
+    // DYNAMIC PROJECTS
+    function loadProjects() {
+      const container = document.querySelector('.projects-grid');
+      if (!container || typeof projectsData === 'undefined') return;
+
+      container.innerHTML = projectsData.map(p => `
+        <div class="proj-card ${p.cardClass} ${p.revealClass}">
+          <div class="proj-inner">
+            <div>
+              <div class="proj-top">
+                <span class="proj-num">${p.id}</span>
+                <span class="proj-arrow">↗</span>
+              </div>
+              <span class="proj-tag ${p.tagClass}">${p.tag}</span>
+              <h3 class="proj-title">${p.title}</h3>
+              <p class="proj-desc">${p.description}</p>
+            </div>
+            <div class="proj-stack">
+              ${p.stack.map(s => `<span class="stack-chip">${s}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+      
+      // Re-observe new elements
+      const newReveals = container.querySelectorAll('.reveal');
+      newReveals.forEach(el => observer.observe(el));
+    }
+
+    loadProjects();
+
+    // COUNT UP
+    const counters = document.querySelectorAll('[data-count]');
+    const countObserver = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const target = +e.target.dataset.count;
+          let current = 0;
+          const duration = 2000;
+          const frameRate = 1000 / 60;
+          const totalFrames = duration / frameRate;
+          const step = target / totalFrames;
+          
+          const timer = setInterval(() => {
+            current += step;
+            if (current >= target) {
+              current = target;
+              clearInterval(timer);
+            }
+            e.target.innerText = Math.floor(current);
+          }, frameRate);
+          countObserver.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.5 });
+    counters.forEach(c => countObserver.observe(c));
+
+    // ROLE CYCLE
+    const words = document.querySelectorAll('.role-word');
+    let wordIdx = 0;
+    setInterval(() => {
+      words[wordIdx].classList.remove('active');
+      wordIdx = (wordIdx + 1) % words.length;
+      words[wordIdx].classList.add('active');
+    }, 2500);
+
+    // SMOOTH ANCHOR SCROLL
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+  </script>
+</body>
+
+</html>
